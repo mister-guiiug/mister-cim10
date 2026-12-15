@@ -5,7 +5,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider, LOCALE_STORAGE_KEY } from '../../i18n';
 import { SocleLabelsBridge } from '../../components/SocleLabelsBridge';
 import { useWorkspaceStore } from '../../store/workspaceStore';
@@ -168,6 +168,32 @@ describe('enchaîner au clavier', () => {
 });
 
 describe('le rappel des retenus', () => {
+  /**
+   * Le rappel n'existe qu'en disposition « compacte » (au téléphone) : sur
+   * grand écran la colonne des retenus se voit, il s'efface. Ce test se
+   * croyait au téléphone sans le dire, parce que le stub `matchMedia` du socle
+   * répondait toujours « non ». Depuis jsdom 31.1, `matchMedia` est natif et
+   * évalue les requêtes sur un écran virtuel de 1 024 × 768 : la disposition
+   * devient « large » et le rappel, à raison, n'apparaît plus. On fixe donc
+   * le téléphone explicitement.
+   */
+  beforeEach(() => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: false, // 390 px de large : aucun `min-width` du panneau
+      media: query,
+      onchange: null,
+      addListener: () => {},
+      removeListener: () => {},
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      dispatchEvent: () => false,
+    }));
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it('n’apparaît qu’une fois un code retenu, et mène au panneau', async () => {
     monter();
     expect(screen.queryByText(/diagnostic retenu/u)).toBeNull();

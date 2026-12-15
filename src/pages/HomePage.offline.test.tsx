@@ -89,10 +89,13 @@ const analyzeButton = () => screen.getByRole('button', { name: 'Analyser' });
 
 /**
  * Ces tests parlent du repli OMS, pas de la mise en page : on se met en
- * disposition « large » (trois colonnes). Sans cela, jsdom — dont
- * `matchMedia` ne répond jamais — se croit sur un téléphone, et la première
- * analyse ouvre l'onglet des suggestions, ce qui cache « Analyser » au test
- * suivant. Les onglets ont leur propre test (`HomePage.dispositions.test`).
+ * disposition « large » (trois colonnes), explicitement. Jusqu'à jsdom 31.0,
+ * le stub `matchMedia` du socle répondait toujours « non » et l'application
+ * se croyait sur un téléphone : la première analyse ouvrait l'onglet des
+ * suggestions, ce qui cachait « Analyser » au test suivant. Depuis jsdom 31.1,
+ * `matchMedia` est natif (écran virtuel de 1 024 × 768, donc « large ») ; on
+ * garde le stub pour ne pas dépendre de cette taille. Les onglets ont leur
+ * propre test (`HomePage.dispositions.test`).
  */
 function enDispositionLarge() {
   vi.stubGlobal('matchMedia', (query: string) => ({
