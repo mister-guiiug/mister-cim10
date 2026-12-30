@@ -17,7 +17,7 @@ describe('getFamily', () => {
   it('groups siblings by category prefix', () => {
     const { siblings } = getFamily('E11.9');
     const codes = siblings.map(s => s.code);
-    expect(codes).toContain('E11.65');
+    expect(codes).toContain('E11.6');
     expect(codes).not.toContain('E11.9');
     expect(codes.every(c => c.startsWith('E11'))).toBe(true);
   });

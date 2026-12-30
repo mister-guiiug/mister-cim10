@@ -22,14 +22,14 @@ describe('chercher un code par son libellé', () => {
 
     const trouves = codes('diabete');
     expect(trouves).toEqual(
-      expect.arrayContaining(['E10.9', 'E11.9', 'E11.65'])
+      expect.arrayContaining(['E10.9', 'E11.9', 'E11.6'])
     );
   });
 
   it('accepte l’absence d’accent et une frappe approximative', () => {
     expect(codes('hypertension')).toContain('I10');
     // Sans accent…
-    expect(codes('hyperglycemie')).toContain('E11.65');
+    expect(codes('hyperglycemie')).toContain('R73.9');
     // …et mal orthographié : c'est la correspondance par trigrammes, celle de
     // `suggestFromText`, appelée dans l'autre sens.
     expect(codes('hypertention')).toContain('I10');
@@ -38,8 +38,8 @@ describe('chercher un code par son libellé', () => {
   it('trouve par le code, exact puis par préfixe', () => {
     expect(codes('E11.9')[0]).toBe('E11.9');
     const famille = codes('E11');
-    expect(famille).toEqual(expect.arrayContaining(['E11.9', 'E11.65']));
-    // Le plus court d'abord : « E11 » avant « E11.65 ».
+    expect(famille).toEqual(expect.arrayContaining(['E11.9', 'E11.6']));
+    // Le plus court d'abord : « E11 » avant « E11.6 ».
     expect(famille[0]?.length).toBeLessThanOrEqual(famille[1]?.length ?? 99);
   });
 

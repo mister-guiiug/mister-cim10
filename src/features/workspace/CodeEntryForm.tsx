@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { verifierCode, type Classification } from '../../lib/code-format';
+import { chargerReferentiel } from '../../lib/referentiel';
+import { useReferentiel } from '../../lib/use-referentiel';
 import { useI18n } from '../../i18n';
 import type { ICD10Code } from '../../types/index';
 
@@ -88,6 +90,11 @@ export function CodeEntryForm({
     return () => form.removeEventListener('keydown', surTouche);
   }, []);
 
+  // Le formulaire est ouvert : on va contrôler un code. Le verdict se refait
+  // quand le référentiel complet arrive (le composant se redessine).
+  useReferentiel();
+  useEffect(() => void chargerReferentiel(), []);
+
   const verdict = verifierCode(code, classification);
   const valide = verdict.statut === 'valide' ? verdict : null;
   const doublon = valide !== null && existingCodes.has(valide.code);
@@ -113,8 +120,15 @@ export function CodeEntryForm({
   const statut =
     classification === 'cim10' && valide !== null && !doublon
       ? reference
-        ? t('codeEntry.known', { label: reference.label })
-        : t('codeEntry.unknown')
+        ? t(
+            valide.supprime
+              ? 'codeEntry.deleted'
+              : valide.aPreciser
+                ? 'codeEntry.refine'
+                : 'codeEntry.known',
+            { label: reference.label }
+          )
+        : t(valide.complet ? 'codeEntry.unknownComplete' : 'codeEntry.unknown')
       : '';
 
   const idErreurCode = `${id}-code-erreur`;
@@ -232,7 +246,7 @@ export function CodeEntryForm({
           {t('codeEntry.useReferenceLabel')}
         </button>
       )}
-      {valide !== null && reference === null && valide.proches.length > 0 && (
+      {valide !== null && valide.proches.length > 0 && (
         <div className="code-entry-near">
           <p className="hint code-entry-near-title">
             {t('codeEntry.nearTitle')}

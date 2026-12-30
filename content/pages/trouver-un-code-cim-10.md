@@ -2,8 +2,8 @@
 title: Trouver un code CIM-10 : méthode, exemples et pièges à éviter
 description: Comment trouver le bon code CIM-10 à partir d'un compte rendu : lire la structure d'un code, chercher par libellé, vérifier dans le référentiel officiel.
 date: 2026-09-25
-updated: 2026-09-29
-answer: Pour trouver un code CIM-10, partez du diagnostic retenu dans le compte rendu, cherchez-le dans l'index alphabétique, vérifiez le libellé et les exclusions dans la table analytique, puis descendez au niveau le plus précis : un diabète de type 2 sans complication donne E11.9. En France, le PMSI code en CIM-10 FR, publiée par l'ATIH.
+updated: 2026-12-30
+answer: Pour trouver un code CIM-10, partez du diagnostic retenu dans le compte rendu, cherchez-le dans l'index alphabétique, vérifiez le libellé et les exclusions dans la table analytique, puis descendez au niveau le plus précis : un diabète de type 2 sans complication donne E11.9, que la version française précise encore en E11.90 ou E11.98. En France, le PMSI code en CIM-10 FR, publiée par l'ATIH.
 ---
 
 # Trouver un code CIM-10 : la méthode pas à pas
@@ -52,9 +52,9 @@ Trois codes en une phrase, mais chacun demande de vérifier le libellé officiel
 [Mister CIM10](https://mister-guiiug.github.io/mister-cim10/) est une application web gratuite, utilisable sans compte, qui aide à proposer et à organiser des codes.
 
 - **Suggestions à partir du texte.** Collez ou dictez un compte rendu, lancez l'analyse (Ctrl + Entrée) : chaque suggestion affiche sa pertinence (élevée, moyenne ou faible) et le terme repéré, qu'un clic retrouve dans le texte.
-- **Deux sources, clairement distinguées.** Un dictionnaire embarqué de 147 codes de forme CIM-10 répond dans la page ; en ligne, l'application interroge aussi l'OMS par une passerelle, et ces suggestions portent le badge CIM-11. Ce dictionnaire est un échantillon : ce n'est ni la CIM-10 de l'OMS ni la CIM-10 FR de l'ATIH, et quelques codes y suivent la variante américaine ICD-10-CM.
+- **Deux sources, clairement distinguées.** La CIM-10 FR 2027 à usage PMSI, dans le fichier publié par l'ATIH et reproduit sans modification, répond dans la page ; en ligne, l'application interroge aussi l'OMS par une passerelle, et ces suggestions portent le badge CIM-11. L'application n'est pas éditée par l'ATIH, et le fichier ne contient pas les notes d'inclusion et d'exclusion.
 - **Recherche par libellé, synonyme ou code**, tolérante aux accents oubliés et aux fautes de frappe, pour ajouter un code absent du compte rendu.
-- **Saisie contrôlée.** Un code tapé est remis en forme (`E11,9` devient `E11.9`) ; ce qui n'a pas la forme d'un code est refusé, et un code absent du dictionnaire embarqué est signalé.
+- **Saisie contrôlée.** Un code tapé est remis en forme (`E11,9` devient `E11.9`) ; ce qui n'a pas la forme d'un code est refusé, un code absent de la CIM-10 FR 2027 est signalé, et une catégorie propose ses codes plus précis.
 - **Une liste de diagnostics retenus** à annoter, réordonner et corriger, avec annulation. Elle s'exporte en texte, en tableur (CSV) ou en JSON, se copie ou s'imprime en PDF.
 - **Vos dossiers restent dans le navigateur** : compte rendu, codes retenus, favoris et jusqu'à cinq dossiers nommés. Quand l'OMS est interrogée, des segments du texte partent vers ses serveurs : n'y saisissez aucune donnée qui identifie un patient.
 
@@ -62,7 +62,7 @@ Trois codes en une phrase, mais chacun demande de vérifier le libellé officiel
 
 ### Les codes proposés par Mister CIM10 sont-ils fiables ?
 
-Ce sont des suggestions indicatives. Le dictionnaire embarqué est un échantillon de 147 codes, et vous restez responsable des codes retenus. Vérifiez chaque code dans le référentiel officiel qui s'applique à votre activité.
+Ce sont des suggestions indicatives. Les codes et les libellés CIM-10 sont ceux de l'ATIH, mais c'est l'application qui choisit lesquels proposer, et vous restez responsable des codes retenus. Vérifiez chaque code dans le référentiel officiel qui s'applique à votre activité.
 
 ### Quelle différence entre la CIM-10 et la CIM-11 ?
 
@@ -74,11 +74,12 @@ Non. L'application s'ouvre dans le navigateur, sans inscription. Vos données de
 
 ### L'application fonctionne-t-elle hors connexion ?
 
-Oui, une fois chargée ou installée : le dictionnaire embarqué répond sans réseau. Les suggestions de l'OMS demandent une connexion, tout comme la dictée quand le navigateur ne reconnaît pas la parole sur l'appareil.
+Oui, après une première visite : la CIM-10 FR est gardée sur l'appareil et répond sans réseau. Les suggestions de l'OMS demandent une connexion, tout comme la dictée quand le navigateur ne reconnaît pas la parole sur l'appareil.
 
 ## Sources
 
 - [Classification internationale des maladies](https://www.who.int/standards/classifications/classification-of-diseases), Organisation mondiale de la santé : la CIM-11, adoptée en 2019, en vigueur depuis le 1er janvier 2022.
 - [CIM-10 FR à usage PMSI 2026](https://www.atih.sante.fr/recueillir-les-donnees/guides-et-documentations/cim-10-fr-usage-pmsi-2026), ATIH : la version française utilisée pour le PMSI.
+- [CIM-10 2027, nomenclature au format texte](https://www.atih.sante.fr/recueillir-les-donnees/guides-et-documentations/cim-10-2027-nomenclature-au-format-texte), ATIH : le fichier que l'application utilise.
 - [Guide méthodologique MCO 2026](https://www.atih.sante.fr/recueillir-les-donnees/guides-et-documentations/guide-methodologique-mco-2026), ATIH : les règles de codage des séjours, dont le choix du diagnostic principal.
 - [ICD-11 Reference Guide, structure des codes](https://icdcdn.who.int/icd11referenceguide/en/html/01.02.04_general-features-of-icd11.html), Organisation mondiale de la santé, en anglais.

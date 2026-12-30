@@ -56,7 +56,7 @@ L'OMS publie des tables de correspondance numériques entre la CIM-10 et la CIM-
 [Mister CIM10](https://mister-guiiug.github.io/mister-cim10/) est une application web gratuite qui propose des codes à partir d'un compte rendu, sans compte.
 
 - **Un badge par suggestion.** Chaque code porte sa classification, CIM-10 ou CIM-11 : on ne mélange pas les deux par inadvertance.
-- **Deux sources.** Les codes CIM-10 viennent d'un dictionnaire embarqué de 147 codes, un échantillon qui répond même hors connexion ; ce n'est pas la CIM-10 FR. Les suggestions CIM-11 viennent de l'OMS, en ligne, par une passerelle du site : pour chaque phrase du compte rendu, quinze au plus, l'OMS renvoie le code le plus proche, en français.
+- **Deux sources.** Les codes CIM-10 viennent de la CIM-10 FR 2027 à usage PMSI, le fichier publié par l'ATIH, qui répond même hors connexion après une première visite. Les suggestions CIM-11 viennent de l'OMS, en ligne, par une passerelle du site : pour chaque phrase du compte rendu, quinze au plus, l'OMS renvoie le code le plus proche, en français.
 - **Des exports à relire.** Seul l'export JSON garde la classification de chaque code ; la copie et les exports texte et CSV ne l'indiquent pas. Vérifiez la liste avant de la reporter dans un logiciel qui attend la CIM-10 FR.
 - **Une précaution.** Les phrases analysées partent vers les serveurs de l'OMS : n'y laissez aucune donnée qui identifie un patient.
 

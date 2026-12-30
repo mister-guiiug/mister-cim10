@@ -25,3 +25,7 @@
 *.webp binary
 *.woff binary
 *.woff2 binary
+
+# Le fichier de l'ATIH est livré À L'OCTET PRÈS (fins de ligne CRLF, encodage
+# windows-1252) : son empreinte est vérifiée par un test.
+public/referentiel/cim10-fr-2027.txt -text

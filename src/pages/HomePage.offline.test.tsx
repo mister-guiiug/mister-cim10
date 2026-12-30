@@ -5,6 +5,7 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
+import { FICHIER_REFERENTIEL } from '../lib/referentiel';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nProvider, LOCALE_STORAGE_KEY } from '../i18n';
@@ -132,10 +133,16 @@ afterEach(() => {
  * Les appels réseau de l'ÉCRAN, et eux seuls. Depuis le socle 4.4.1, le pied
  * de page (`AppFooter version`) sonde `version.json` une fois au montage pour
  * dire si une version attend en ligne : ce n'est ni l'OMS, ni le sujet de ces
- * tests, et l'ignorer ici est plus juste que l'interdire.
+ * tests, et l'ignorer ici est plus juste que l'interdire. Le référentiel de
+ * l'ATIH, lui, vient du site lui-même, et sa requête ne porte rien du
+ * compte-rendu : une adresse fixe, sans corps.
  */
 const appelsMetier = (spy: ReturnType<typeof vi.fn>) =>
-  spy.mock.calls.filter(([entree]) => !String(entree).endsWith('version.json'));
+  spy.mock.calls.filter(
+    ([entree, options]) =>
+      !String(entree).endsWith('version.json') &&
+      !(String(entree) === `/${FICHIER_REFERENTIEL}` && options === undefined)
+  );
 
 /** La passerelle qui répond : un jeton, puis un code CIM-11. */
 const passerelleQuiRepond = () =>

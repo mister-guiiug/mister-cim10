@@ -242,15 +242,13 @@ describe('saisie manuelle : le format est contrôlé', () => {
     const champ = await ouvrir();
     fireEvent.change(champ, { target: { value: 'e118' } });
 
-    expect(
-      screen.getByText(/Absent du référentiel embarqué/u)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/Absent des termes courants/u)).toBeInTheDocument();
     const voisins = screen.getByRole('list', { name: /même catégorie/u });
     expect(
       within(voisins)
         .getAllByRole('button')
         .map(b => b.querySelector('strong')?.textContent)
-    ).toEqual(['E11.65', 'E11.9']);
+    ).toEqual(['E11.6', 'E11.9']);
 
     // La forme normalisée remplace la saisie en quittant le champ.
     fireEvent.blur(champ);
@@ -304,7 +302,9 @@ describe('saisie manuelle : le format est contrôlé', () => {
     expect(champ).toHaveValue('J44.1');
     expect(
       screen.getByRole('textbox', { name: 'Libellé du diagnostic' })
-    ).toHaveValue('BPCO avec exacerbation aiguë');
+    ).toHaveValue(
+      'Maladie pulmonaire obstructive chronique avec épisodes aigus, sans précision'
+    );
   });
 });
 

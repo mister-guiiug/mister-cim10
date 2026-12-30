@@ -1662,6 +1662,19 @@ footer.footer-actions {
   max-height: 18rem;
 }
 
+/* Le libellé se lit EN ENTIER : « Pneumopathie v… » et « Pneumopathie a… » ne
+   se départagent pas. Dans une colonne étroite, il passe donc à la ligne. */
+.code-search .suggestion-compare-row {
+  display: flex;
+  align-items: baseline;
+}
+.code-search .suggestion-compare-label {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* ── Dossiers enregistrés (panneau « Compte-rendu ») ── */
 .sessions-block {
   margin-top: 0.9rem;

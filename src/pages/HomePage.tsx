@@ -21,6 +21,7 @@ import { useVueStore, type Vue } from '../store/vueStore';
 import { useSettingsStore } from '../store/settingsStore';
 import { classerSuggestions } from '../lib/classer-suggestions';
 import { OmsError, suggestFromOms } from '../lib/oms';
+import { chargerReferentiel } from '../lib/referentiel';
 import { useI18n } from '../i18n';
 import type { AnalysisResult } from '../types/index';
 
@@ -33,6 +34,17 @@ import type { AnalysisResult } from '../types/index';
  */
 const chargerSuggestions = () => import('../lib/suggestions');
 
+/**
+ * L'analyse attend le référentiel complet, mais pas indéfiniment : sur un
+ * réseau lent, le dictionnaire courant répond seul au bout de ce délai.
+ */
+const ATTENTE_REFERENTIEL_MS = 4000;
+const attendreReferentiel = () =>
+  Promise.race([
+    chargerReferentiel(),
+    new Promise(r => setTimeout(r, ATTENTE_REFERENTIEL_MS)),
+  ]);
+
 export function HomePage() {
   const setSuggestions = useWorkspaceStore(s => s.setSuggestions);
   const setIsAnalyzing = useWorkspaceStore(s => s.setIsAnalyzing);
@@ -43,6 +55,7 @@ export function HomePage() {
   const sourcePriority = useSettingsStore(s => s.sourcePriority);
   const { t } = useI18n();
   useIdlePrefetch(chargerSuggestions);
+  useIdlePrefetch(chargerReferentiel);
 
   /**
    * DEUX RÉFÉRENTIELS INTERROGÉS ENSEMBLE. L'ordre d'affichage se règle dans
@@ -84,7 +97,11 @@ export function HomePage() {
      */
     let results: AnalysisResult[];
     try {
-      results = (await chargerSuggestions()).suggestFromText(crText);
+      const [moteur] = await Promise.all([
+        chargerSuggestions(),
+        attendreReferentiel(),
+      ]);
+      results = moteur.suggestFromText(crText);
     } catch (erreur) {
       // Un morceau manquant (déploiement entre-temps, réseau coupé avant le
       // précache) : on le dit, sans faire tomber l'écran.

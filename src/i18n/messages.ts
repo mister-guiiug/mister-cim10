@@ -48,7 +48,9 @@ export const messages = {
     },
     trust: {
       label: 'Statut des référentiels',
-      localReady: 'CIM-10 embarqué · prêt',
+      localReady: 'CIM-10 · termes courants',
+      localLoading: 'CIM-10 FR 2027 · chargement',
+      localComplete: 'CIM-10 FR 2027 · complète',
       omsReady: 'CIM-11 OMS · en ligne',
       omsUnavailable: 'CIM-11 OMS · hors ligne',
       threshold: 'Seuil ≥ {pct} %',
@@ -142,14 +144,22 @@ export const messages = {
       title: 'Ajouter un code absent du compte-rendu',
       placeholder: 'Chercher par libellé ou par code (ex. diabète, E11)',
       aria: 'Chercher un code à ajouter',
-      hint: 'Ce champ interroge le référentiel embarqué — il ne filtre pas les suggestions. Le référentiel est un échantillon.',
+      hint: 'Ce champ ne filtre pas les suggestions. La CIM-10 FR complète n’est pas chargée : seuls les termes courants répondent.',
+      hintLoading:
+        'Ce champ ne filtre pas les suggestions. Chargement de la CIM-10 FR complète : les termes courants répondent déjà.',
+      hintComplete:
+        'Ce champ cherche dans toute la CIM-10 FR 2027 de l’ATIH — il ne filtre pas les suggestions.',
+      refine: '(catégorie : à préciser)',
       clear: 'Effacer',
-      exact: 'Trouvé',
       approx: 'Approchant',
       resultsOne: '{count} code trouvé',
       resultsMany: '{count} codes trouvés',
+      resultsFirst:
+        'Les {count} premiers codes. Précisez la recherche pour voir les autres.',
       resultsAria: 'Résultats de la recherche de codes',
-      empty: 'Aucun code du référentiel embarqué ne correspond à « {query} ».',
+      empty: 'Aucun terme courant ne correspond à « {query} ».',
+      emptyComplete:
+        'Aucun code de la CIM-10 FR 2027 ne correspond à « {query} ».',
     },
     favorites: {
       title: 'Favoris',
@@ -201,7 +211,13 @@ export const messages = {
       known: 'Dans le référentiel embarqué : « {label} ».',
       useReferenceLabel: 'Reprendre ce libellé',
       unknown:
-        'Absent du référentiel embarqué — un échantillon, pas la CIM-10 entière. Vérifiez ce code dans le référentiel officiel ; il peut être ajouté quand même.',
+        'Absent des termes courants ; la CIM-10 FR complète n’est pas chargée. Vérifiez ce code dans le référentiel officiel ; il peut être ajouté quand même.',
+      refine:
+        '« {label} » est une catégorie : le PMSI demande un code plus précis.',
+      deleted:
+        'Code retiré de la CIM-10 FR 2027 : « {label} ». Choisissez-en un autre.',
+      unknownComplete:
+        'Absent de la CIM-10 FR 2027 de l’ATIH. Vérifiez ce code ; il peut être ajouté quand même.',
       nearTitle: 'Codes de la même catégorie :',
       nearAria: 'Codes de la même catégorie dans le référentiel embarqué',
       codePlaceholderIcd11: 'Code (ex. BA00)',
@@ -241,13 +257,14 @@ export const messages = {
       compareEmpty: 'Aucun code apparenté dans le référentiel embarqué.',
       parent: 'Parent',
       related: 'Apparenté',
+      relatedMore:
+        'Et {count} autres codes : cherchez « {categorie} » dans la recherche de codes.',
       alreadyValidatedTitle: 'Déjà dans les diagnostics retenus',
       validateCodeTitle: 'Valider ce code',
       badgeIcd10: 'CIM-10',
       badgeIcd11: 'CIM-11',
       sourceApiTitle: 'Code issu de la classification CIM-11 de l’OMS',
-      sourceLocalTitle:
-        'Code issu du dictionnaire CIM-10 embarqué (échantillon)',
+      sourceLocalTitle: 'Code issu de la CIM-10 FR 2027 à usage PMSI (ATIH)',
       sectionApi: 'CIM-11 (OMS)',
       sectionLocal: 'CIM-10 embarqué',
       legend: 'Classées : {first} puis {second} · seuil ≥ {pct} %',
@@ -344,14 +361,14 @@ export const messages = {
       sourceHint:
         'L’analyse interroge les deux classifications. L’ordre d’affichage se règle ci-dessous ; hors connexion, seul le CIM-10 embarqué répond.',
       sampleNote:
-        'Le CIM-10 embarqué est un échantillon (~147 codes), pas la CIM-10 FR de l’ATIH. Vérifiez toujours avec le référentiel officiel.',
+        'CIM-10 FR 2027 à usage PMSI : fichier publié par l’ATIH le 3 décembre 2026, reproduit sans modification (CIM-10 © OMS). Cette application n’est pas éditée par l’ATIH ; vérifiez toujours le code retenu.',
       priorityTitle: 'Ordre d’affichage',
       priorityHint:
         'Les deux restent interrogées. Celle choisie apparaît en tête de la liste — comme sur les badges.',
       priorityApi: 'CIM-11',
       priorityApiHint: 'Classification OMS, en ligne',
       priorityLocal: 'CIM-10',
-      priorityLocalHint: 'Échantillon embarqué, hors ligne',
+      priorityLocalHint: 'CIM-10 FR 2027 (ATIH), hors ligne',
       thresholdTitle: 'Seuil de confiance minimal',
       thresholdHint:
         'Les suggestions avec une confiance inférieure à ce seuil restent ignorées par défaut dans la liste.',
@@ -432,7 +449,7 @@ export const messages = {
       tocGateway: 'Passerelle et confidentialité',
       tocLinks: 'Liens utiles',
       useLead:
-        'Rien à configurer pour commencer : le dictionnaire CIM-10 embarqué (échantillon) répond hors connexion. L’OMS (CIM-11) s’ajoute dès que la passerelle est joignable.',
+        'Rien à configurer pour commencer : la CIM-10 FR 2027 répond aussi hors connexion, une fois chargée. L’OMS (CIM-11) s’ajoute dès que la passerelle est joignable.',
       use1Strong: 'Configurer la source des suggestions',
       use1Mid: 'dans la page ',
       use1After:
@@ -574,7 +591,9 @@ export const messages = {
     },
     trust: {
       label: 'Reference status',
-      localReady: 'Built-in ICD-10 · ready',
+      localReady: 'ICD-10 · common terms',
+      localLoading: 'French ICD-10 2027 · loading',
+      localComplete: 'French ICD-10 2027 · complete',
       omsReady: 'WHO ICD-11 · online',
       omsUnavailable: 'WHO ICD-11 · offline',
       threshold: 'Threshold ≥ {pct} %',
@@ -669,14 +688,20 @@ export const messages = {
       title: 'Add a code missing from the report',
       placeholder: 'Search by label or code (e.g. diabetes, E11)',
       aria: 'Search an ICD-10 code to add',
-      hint: 'This field searches the built-in reference — it does not filter the suggestions. The reference is a sample.',
+      hint: 'This field does not filter the suggestions. The complete French ICD-10 is not loaded: only common terms answer.',
+      hintLoading:
+        'This field does not filter the suggestions. Loading the complete French ICD-10: common terms already answer.',
+      hintComplete:
+        'This field searches the whole French ICD-10 2027 (ATIH) — it does not filter the suggestions.',
+      refine: '(category: needs a more precise code)',
       clear: 'Clear',
-      exact: 'Found',
       approx: 'Close match',
       resultsOne: '{count} code found',
       resultsMany: '{count} codes found',
+      resultsFirst: 'First {count} codes. Refine the search to see the others.',
       resultsAria: 'Code search results',
-      empty: 'No code in the built-in reference matches “{query}”.',
+      empty: 'No common term matches “{query}”.',
+      emptyComplete: 'No code in the French ICD-10 2027 matches “{query}”.',
     },
     favorites: {
       title: 'Favorites',
@@ -728,7 +753,13 @@ export const messages = {
       known: 'In the built-in reference: “{label}”.',
       useReferenceLabel: 'Use this label',
       unknown:
-        'Not in the built-in reference — a sample, not the whole ICD-10. Check this code against the official reference; it can still be added.',
+        'Not among the common terms; the complete French ICD-10 is not loaded. Check this code against the official reference; it can still be added.',
+      refine:
+        '“{label}” is a category: French hospital coding needs a more precise code.',
+      deleted:
+        'Code removed from the French ICD-10 2027: “{label}”. Choose another one.',
+      unknownComplete:
+        'Not in the French ICD-10 2027 (ATIH). Check this code; it can still be added.',
       nearTitle: 'Codes from the same category:',
       nearAria: 'Codes from the same category in the built-in reference',
       codePlaceholderIcd11: 'Code (e.g. BA00)',
@@ -768,12 +799,14 @@ export const messages = {
       compareEmpty: 'No related code in the built-in reference.',
       parent: 'Parent',
       related: 'Related',
+      relatedMore:
+        'And {count} more codes: search for “{categorie}” in the code search.',
       alreadyValidatedTitle: 'Already in the kept diagnoses',
       validateCodeTitle: 'Validate this code',
       badgeIcd10: 'ICD-10',
       badgeIcd11: 'ICD-11',
       sourceApiTitle: 'Code from the WHO ICD-11 classification',
-      sourceLocalTitle: 'Code from the built-in ICD-10 dictionary (sample)',
+      sourceLocalTitle: 'Code from the French ICD-10 2027 (ATIH)',
       sectionApi: 'ICD-11 (WHO)',
       sectionLocal: 'Built-in ICD-10',
       legend: 'Ordered: {first} then {second} · threshold ≥ {pct} %',
@@ -870,14 +903,14 @@ export const messages = {
       sourceHint:
         'The analysis queries both classifications. Display order is set below; offline, only built-in ICD-10 answers.',
       sampleNote:
-        'Built-in ICD-10 is a sample (~147 codes), not the full French ATIH ICD-10. Always check against the official reference.',
+        'French ICD-10 2027 for hospital coding: file published by ATIH on 3 December 2026, reproduced unmodified (ICD-10 © WHO). This app is not published by ATIH; always check the code you keep.',
       priorityTitle: 'Display order',
       priorityHint:
         'Both are still queried. The one you choose appears first in the list — as on the badges.',
       priorityApi: 'ICD-11',
       priorityApiHint: 'WHO classification, online',
       priorityLocal: 'ICD-10',
-      priorityLocalHint: 'Built-in sample, offline',
+      priorityLocalHint: 'French ICD-10 2027 (ATIH), offline',
       thresholdTitle: 'Minimum confidence threshold',
       thresholdHint:
         'Suggestions with a confidence below this threshold stay hidden from the list by default.',

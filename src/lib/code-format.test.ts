@@ -7,7 +7,7 @@ import { normaliserCode, verifierCode, type VerdictCode } from './code-format';
  * CE QUE CE FICHIER TIENT. Deux promesses de sens opposé, et il faut les deux :
  * ne RIEN laisser passer qui n'ait pas la forme d'un code — c'est ce qui part à
  * l'export —, et ne RIEN refuser de légitime — le référentiel embarqué est un
- * échantillon, pas la CIM-10.
+ * dictionnaire de termes courants, pas la CIM-10.
  */
 
 const REFERENTIEL = icdEntries as ICD10Code[];
@@ -67,7 +67,7 @@ describe('ne rien refuser de légitime', () => {
     // Ses voisins de catégorie sont proposés — et pas lui-même.
     if (verdict.statut === 'valide') {
       const proches = verdict.proches.map(p => p.code);
-      expect(proches).toEqual(['E11.65', 'E11.9']);
+      expect(proches).toEqual(['E11.6', 'E11.9']);
     }
   });
 

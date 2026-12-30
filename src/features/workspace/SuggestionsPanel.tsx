@@ -11,6 +11,7 @@ import { SourceMark } from '../../components/SourceMark';
 import { useWorkspaceStore } from '../../store/workspaceStore';
 import { useSettingsStore } from '../../store/settingsStore';
 import { getFamily } from '../../lib/icd-hierarchy';
+import { useReferentiel } from '../../lib/use-referentiel';
 import { passageOmsTropLarge } from '../../lib/terme-affiche';
 import { useI18n } from '../../i18n';
 import { FavoriteToggle } from './FavoriteToggle';
@@ -458,10 +459,15 @@ function SuggestionCard({
    * fois sur sept. Un bouton qui déçoit six fois sur sept apprend à ne plus
    * être cliqué — et fait douter des fois où il aurait servi.
    *
-   * Le coût est une recherche par carte dans un référentiel de 147 entrées,
-   * mémorisée sur le code : moins cher qu'une déception.
+   * Le coût est une lecture par carte de l'index des catégories, mémorisée sur
+   * le code et refaite quand le référentiel complet arrive.
    */
-  const family = useMemo(() => getFamily(suggestion.code), [suggestion.code]);
+  const referentiel = useReferentiel();
+  const family = useMemo(
+    () => getFamily(suggestion.code),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `getFamily` lit le référentiel hors de React
+    [suggestion.code, referentiel]
+  );
   const hasFamily =
     family !== null && (family.parent !== null || family.siblings.length > 0);
   const pct = Math.round(suggestion.confidence * 100);
@@ -619,12 +625,18 @@ interface CompareFamilyProps {
  * était devenue inatteignable — on la retire plutôt que de la laisser
  * suggérer un cas qui ne peut plus se produire.
  */
+const APPARENTES_MAX = 30;
+
 function CompareFamily({
   id,
   family,
   validatedCodes,
   onValidate,
 }: CompareFamilyProps) {
+  const { t } = useI18n();
+  // Une catégorie d'ostéo-articulaire porte plus de cent codes, un par siège.
+  const montres = family.siblings.slice(0, APPARENTES_MAX);
+  const reste = family.siblings.length - montres.length;
   return (
     <div id={id} className="suggestion-compare-panel">
       {family.parent && (
@@ -637,7 +649,7 @@ function CompareFamily({
       )}
       {family.siblings.length > 0 && (
         <ul className="suggestion-compare-siblings" role="list">
-          {family.siblings.map(sib => (
+          {montres.map(sib => (
             <li key={sib.code}>
               <CompareRow
                 entry={sib}
@@ -648,6 +660,14 @@ function CompareFamily({
             </li>
           ))}
         </ul>
+      )}
+      {reste > 0 && (
+        <p className="hint">
+          {t('results.relatedMore', {
+            count: reste,
+            categorie: montres[0]!.code.slice(0, 3),
+          })}
+        </p>
       )}
     </div>
   );
