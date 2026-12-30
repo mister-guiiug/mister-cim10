@@ -1,6 +1,20 @@
 /**
- * Échantillon de diagnostics CIM-10 (libellés et synonymes FR courants).
- * En production, remplacer ou enrichir par un référentiel officiel (ATIH / WHO).
+ * Le dictionnaire des TERMES COURANTS : les mots d'un compte-rendu (« hta »,
+ * « avc ischémique ») et le code de la CIM-10 FR auquel ils mènent.
+ *
+ * Ce n'est plus LE référentiel : celui-ci est le fichier de l'ATIH, livré
+ * intact (`public/referentiel/`, chargé par `lib/referentiel.ts`). Ce
+ * dictionnaire apporte ce que le fichier n'a pas, les synonymes, et répond
+ * seul tant que le fichier n'est pas chargé.
+ *
+ * LE LIBELLÉ EST CELUI DE L'ATIH, MOT POUR MOT, et un test le vérifie. Les
+ * libellés étaient écrits à la main ; comparés au fichier officiel le
+ * 30/12/2026, plusieurs menaient à une autre maladie : `I49.5` disait
+ * « Syndrome du QT long » (c'est le dysfonctionnement sinusal), `Z95.1`
+ * « implant cardiaque » (c'est un pontage), `O99.6` « système nerveux »
+ * (c'est l'appareil digestif). Cinq codes n'existaient pas en France.
+ *
+ * AJOUTER UN SYNONYME : seulement si le libellé officiel du code le dit.
  */
 export const icdEntries = [
   {
@@ -10,7 +24,8 @@ export const icdEntries = [
   },
   {
     code: 'I11.9',
-    label: 'Maladie cardiaque hypertensive sans insuffisance cardiaque',
+    label:
+      'Cardiopathie hypertensive, sans insuffisance cardiaque (congestive)',
     synonyms: ['cardiopathie hypertensive'],
   },
   {
@@ -20,21 +35,28 @@ export const icdEntries = [
   },
   {
     code: 'I21.9',
-    label: 'Infarctus aigu du myocarde, sans précision',
+    label:
+      'Infarctus (aigu) du myocarde sans précision, prise en charge non précisée',
     synonyms: ['infarctus', 'iam', 'idm', 'crise cardiaque'],
   },
   {
     code: 'I25.1',
-    label: 'Maladie athérosclérotique du cœur',
+    label: 'Cardiopathie artérioscléreuse',
     synonyms: ['coronaropathie', 'maladie coronarienne', 'sténose coronaire'],
   },
   {
     code: 'I48.0',
     label: 'Fibrillation auriculaire paroxystique',
+    synonyms: ['fibrillation auriculaire paroxystique'],
+  },
+  {
+    code: 'I48.9',
+    label: 'Fibrillation et flutter auriculaires, sans précision',
     synonyms: [
       'fibrillation auriculaire',
-      'fibrillation auriculaire paroxystique',
+      'fibrillation atriale',
       'arythmie auriculaire',
+      'flutter auriculaire',
     ],
   },
   {
@@ -49,33 +71,38 @@ export const icdEntries = [
   {
     code: 'I63.9',
     label: 'Infarctus cérébral, sans précision',
-    synonyms: ['accident vasculaire cérébral', 'avc', 'ictus ischémique'],
+    synonyms: ['ictus ischémique', 'avc ischémique', 'infarctus cérébral'],
   },
   {
     code: 'I64',
     label:
-      'Accident vasculaire cérébral, non précisé comme hémorragique ou ischémique',
+      'Accident vasculaire cérébral, non précisé comme étant hémorragique ou par infarctus',
     synonyms: ['avc', 'accident vasculaire'],
   },
   {
     code: 'E11.9',
-    label: 'Diabète sucré de type 2 sans complication',
+    label: 'Diabète sucré de type 2, sans complication',
     synonyms: ['diabète type 2', 'dt2', 'diabète insulinorésistant'],
   },
   {
-    code: 'E11.65',
-    label: 'Diabète sucré de type 2 avec hyperglycémie',
-    synonyms: ['hyperglycémie diabétique'],
+    code: 'E11.6',
+    label: 'Diabète sucré de type 2, avec autres complications précisées',
+    synonyms: [],
   },
   {
     code: 'E10.9',
-    label: 'Diabète sucré de type 1 sans complication',
+    label: 'Diabète sucré de type 1, sans complication',
     synonyms: ['diabète type 1', 'dt1', 'diabète insulinodépendant'],
   },
   {
     code: 'E78.5',
     label: 'Hyperlipidémie, sans précision',
-    synonyms: ['hypercholestérolémie', 'dyslipidémie', 'hyperlipidémie'],
+    synonyms: ['dyslipidémie', 'hyperlipidémie'],
+  },
+  {
+    code: 'E78.0',
+    label: 'Hypercholestérolémie essentielle',
+    synonyms: ['hypercholestérolémie'],
   },
   {
     code: 'E03.9',
@@ -84,22 +111,28 @@ export const icdEntries = [
   },
   {
     code: 'E05.9',
-    label: 'Thyrotoxicose, sans précision',
-    synonyms: ['hyperthyroïdie', 'basedow'],
+    label: 'Thyréotoxicose, sans précision',
+    synonyms: ['hyperthyroïdie'],
+  },
+  {
+    code: 'E05.0',
+    label: 'Thyréotoxicose avec goitre diffus',
+    synonyms: ['maladie de basedow', 'basedow'],
   },
   {
     code: 'J44.1',
-    label: 'BPCO avec exacerbation aiguë',
-    synonyms: ['bronchopneumopathie obstructive', 'bpco', "poumon d'emphysème"],
+    label:
+      'Maladie pulmonaire obstructive chronique avec épisodes aigus, sans précision',
+    synonyms: ['exacerbation de bpco', 'bpco exacerbée', 'bpco décompensée'],
   },
   {
     code: 'J44.9',
-    label: 'BPCO, sans précision',
+    label: 'Maladie pulmonaire obstructive chronique, sans précision',
     synonyms: ['bpco', 'bronchopneumopathie chronique'],
   },
   {
     code: 'J18.9',
-    label: 'Pneumonie, sans précision',
+    label: 'Pneumopathie, sans précision',
     synonyms: [
       'pneumonie',
       'infection pulmonaire',
@@ -111,8 +144,7 @@ export const icdEntries = [
   },
   {
     code: 'J96.0',
-    label:
-      'Insuffisance respiratoire aiguë, type I (hypoxémie sans hypercapnie)',
+    label: 'Insuffisance respiratoire aiguë',
     synonyms: [
       'insuffisance respiratoire aigue',
       'insuffisance respiratoire aiguë',
@@ -120,14 +152,8 @@ export const icdEntries = [
       'hypoxémie',
       'hypoxemiante',
       'hypoxémiante',
-      'pneumopathie hypoxemiante',
-      'pneumopathie hypoxémiante',
-      'pneumopatgie hypoxemiante',
-      'pneumopatgie hypoxémiante',
       'detresse respiratoire',
       'détresse respiratoire',
-      'sdr',
-      'sdrs',
     ],
   },
   {
@@ -167,13 +193,18 @@ export const icdEntries = [
     ],
   },
   {
+    code: 'J00',
+    label: 'Rhinopharyngite (aiguë) [rhume banal]',
+    synonyms: ['rhinopharyngite', 'rhume'],
+  },
+  {
     code: 'J06.9',
-    label: 'Infection aiguë des voies respiratoires supérieures',
-    synonyms: ['ivrs', 'rhinopharyngite', 'refroidissement'],
+    label: 'Infection des voies respiratoires supérieures, sans précision',
+    synonyms: ['ivrs', 'refroidissement'],
   },
   {
     code: 'K21.9',
-    label: 'Reflux gastro-œsophagien sans œsophagite',
+    label: 'Reflux gastro-oesophagien (sans oesophagite)',
     synonyms: ['rgp', 'reflux gastro-œsophagien', 'brûlures estomac'],
   },
   { code: 'K29.7', label: 'Gastrite, sans précision', synonyms: ['gastrite'] },
@@ -183,13 +214,13 @@ export const icdEntries = [
     synonyms: ['diarrhée', 'trouble fonctionnel intestinal'],
   },
   {
-    code: 'K80.20',
-    label: 'Calcul de la vésicule sans cholécystite',
+    code: 'K80.2',
+    label: 'Calcul de la vésicule biliaire (sans cholécystite)',
     synonyms: ['lithiase biliaire', 'calcul biliaire', 'colique hépatique'],
   },
   {
     code: 'N18.9',
-    label: 'Insuffisance rénale chronique, stade non précisé',
+    label: 'Maladie rénale chronique, sans précision',
     synonyms: [
       'irc',
       'insuffisance rénale chronique',
@@ -198,8 +229,8 @@ export const icdEntries = [
   },
   {
     code: 'N39.0',
-    label: 'Infection des voies urinaires, site non précisé',
-    synonyms: ['infection urinaire', 'ivu', 'cystite'],
+    label: 'Infection des voies urinaires, siège non précisé',
+    synonyms: ['infection urinaire', 'ivu'],
   },
   {
     code: 'M54.5',
@@ -218,7 +249,7 @@ export const icdEntries = [
   },
   {
     code: 'G44.2',
-    label: 'Céphalée de tension',
+    label: 'Céphalée dite de tension',
     synonyms: ['céphalée de tension', 'mal de tête tension'],
   },
   {
@@ -228,7 +259,7 @@ export const icdEntries = [
   },
   {
     code: 'F41.1',
-    label: 'Trouble anxieux généralisé',
+    label: 'Anxiété généralisée',
     synonyms: ['tag', 'anxiété généralisée'],
   },
   {
@@ -248,18 +279,18 @@ export const icdEntries = [
   },
   {
     code: 'A09.9',
-    label: 'Gastro-entérite et colite sans précision',
+    label: "Gastroentérites et colites d'origine non précisée",
     synonyms: ['gastro entérite', 'gastro', 'gastro-enterite'],
   },
   {
     code: 'L20.9',
-    label: 'Dermatite atopique, sans précision',
-    synonyms: ['eczéma', 'dermatite atopique'],
+    label: 'Dermite atopique, sans précision',
+    synonyms: ['dermatite atopique'],
   },
   {
     code: 'L30.9',
-    label: 'Dermatite, sans précision',
-    synonyms: ['dermatite', 'eczéma non spécifié'],
+    label: 'Dermite, sans précision',
+    synonyms: ['dermatite', 'eczéma non spécifié', 'eczéma'],
   },
   {
     code: 'H10.9',
@@ -283,28 +314,29 @@ export const icdEntries = [
   },
   {
     code: 'R10.4',
-    label: 'Douleur abdominale, autre et sans précision',
+    label: 'Douleurs abdominales, autres et non précisées',
     synonyms: ['douleur abdominale', 'mal au ventre'],
   },
   { code: 'R51', label: 'Céphalée', synonyms: ['céphalée', 'mal de tête'] },
   {
     code: 'R53',
-    label: 'Asthénie',
+    label: 'Malaise et fatigue',
     synonyms: ['asthénie', 'fatigue', 'faiblesse générale'],
   },
   {
     code: 'Z00.8',
-    label: 'Examen médical général, autres examens',
+    label: 'Autres examens généraux',
     synonyms: ['bilan de santé', 'visite médicale'],
   },
   {
     code: 'Z09.8',
-    label: 'Suivi après traitement, autres situations',
+    label:
+      "Examen de contrôle après d'autres traitements pour d'autres affections",
     synonyms: ['suivi post thérapeutique'],
   },
   {
     code: 'C34.9',
-    label: 'Tumeur maligne du poumon, sans précision',
+    label: 'Tumeur maligne de bronche ou du poumon, sans précision',
     synonyms: ['cancer du poumon', 'carcinome pulmonaire'],
   },
   {
@@ -324,8 +356,8 @@ export const icdEntries = [
   },
   {
     code: 'D50.9',
-    label: 'Anémie ferriprive, sans précision',
-    synonyms: ['anémie ferriprive', 'carence en fer'],
+    label: 'Anémie par carence en fer, sans précision',
+    synonyms: ['anémie ferriprive'],
   },
   {
     code: 'S72.0',
@@ -334,22 +366,24 @@ export const icdEntries = [
   },
   {
     code: 'T14.9',
-    label: 'Traumatisme, sans précision',
+    label: 'Lésion traumatique, sans précision',
     synonyms: ['traumatisme', 'blessure non spécifiée'],
   },
   {
     code: 'U07.1',
-    label: 'COVID-19, virus identifié',
+    label: 'Maladie à coronavirus 2019 [COVID-19]',
     synonyms: ['covid', 'covid-19', 'coronavirus sars-cov-2'],
   },
   {
     code: 'F10.2',
-    label: 'Syndrome de dépendance à l’alcool',
+    label:
+      "Troubles mentaux et du comportement liés à l'utilisation d'alcool : syndrome de dépendance",
     synonyms: ['alcoolisme', 'dépendance alcoolique'],
   },
   {
     code: 'F17.2',
-    label: 'Syndrome de dépendance au tabac',
+    label:
+      "Troubles mentaux et du comportement liés à l'utilisation de tabac : syndrome de dépendance",
     synonyms: ['tabagisme', 'dépendance tabac', 'sevrage tabagique'],
   },
   {
@@ -360,7 +394,7 @@ export const icdEntries = [
   {
     code: 'G40.9',
     label: 'Épilepsie, sans précision',
-    synonyms: ['épilepsie', 'crise convulsive'],
+    synonyms: ['épilepsie', 'crise d épilepsie'],
   },
   {
     code: 'N40',
@@ -368,8 +402,8 @@ export const icdEntries = [
     synonyms: ['adénome prostatique', 'hypertrophie prostate'],
   },
   {
-    code: 'K57.32',
-    label: 'Diverticulose du côlon sans perforation ou abcès',
+    code: 'K57.3',
+    label: 'Diverticulose du côlon, (sans perforation ni abcès)',
     synonyms: ['diverticulose', 'diverticules coliques'],
   },
   {
@@ -378,11 +412,16 @@ export const icdEntries = [
     synonyms: ['gonarthrose', 'arthrose genou'],
   },
   {
-    code: 'M19.90',
+    code: 'M19.9',
     label: 'Arthrose, sans précision',
     synonyms: ['arthrose', 'arthrite dégénérative'],
   },
   { code: 'H40.9', label: 'Glaucome, sans précision', synonyms: ['glaucome'] },
+  {
+    code: 'H81.1',
+    label: 'Vertige bénin paroxystique',
+    synonyms: ['vertige positionnel', 'vppb'],
+  },
   {
     code: 'E66.9',
     label: 'Obésité, sans précision',
@@ -390,22 +429,24 @@ export const icdEntries = [
   },
   {
     code: 'F90.0',
-    label: 'Trouble déficit de l’attention avec hyperactivité',
+    label: "Perturbation de l'activité et de l'attention",
     synonyms: ['tdah', 'hyperactivité', 'trouble attention'],
   },
   {
     code: 'G47.0',
-    label: 'Insomnie',
+    label: "Troubles de l'endormissement et du maintien du sommeil [insomnies]",
     synonyms: ['insomnie', 'trouble du sommeil'],
   },
   {
     code: 'K25.9',
-    label: 'Ulcère gastrique sans hémorragie ni perforation',
+    label:
+      "Ulcère de l'estomac non précisé comme étant aigu ou chronique, sans hémorragie ni perforation",
     synonyms: ['ulcère gastrique', 'ulcère estomac'],
   },
   {
     code: 'K26.9',
-    label: 'Ulcère duodénal sans hémorragie ni perforation',
+    label:
+      'Ulcère du duodénum non précisé comme étant aigu ou chronique, sans hémorragie ni perforation',
     synonyms: ['ulcère duodénal'],
   },
   {
@@ -415,29 +456,26 @@ export const icdEntries = [
   },
   {
     code: 'B02.9',
-    label: 'Zona sans complication',
+    label: 'Zona (sans complication)',
     synonyms: ['zona', 'herpès zoster'],
   },
+  { code: 'A46', label: 'Érysipèle', synonyms: ['érysipèle'] },
   {
-    code: 'A46',
-    label: 'Érysipèle',
-    synonyms: ['érysipèle', 'angine de face'],
-  },
-  {
-    code: 'L03.11',
-    label: 'Cellulite aiguë des membres',
+    code: 'L03.9',
+    label: 'Phlegmon, sans précision',
     synonyms: ['cellulite infectieuse', 'infection tissus mous'],
   },
   {
     code: 'I83.9',
-    label: 'Varices des membres inférieurs sans ulcère',
+    label: 'Varices des membres inférieurs sans ulcère ou inflammation',
     synonyms: ['varices', 'varices jambes'],
   },
   {
     code: 'K92.2',
     label: 'Hémorragie gastro-intestinale, sans précision',
-    synonyms: ['hémorragie digestive', 'rectorragies', 'méléna'],
+    synonyms: ['hémorragie digestive'],
   },
+  { code: 'K92.1', label: 'Mélaena', synonyms: ['méléna', 'melaena'] },
   {
     code: 'R07.4',
     label: 'Douleur thoracique, sans précision',
@@ -450,16 +488,23 @@ export const icdEntries = [
   },
   {
     code: 'Z95.1',
-    label: 'Présence d’implant cardiaque',
-    synonyms: ['pacemaker', 'stimulateur cardiaque', 'sonde'],
+    label: "Présence d'un pontage aorto-coronaire",
+    synonyms: ['pontage coronarien'],
   },
   {
     code: 'Z95.5',
-    label: 'Présence d’implant coronaire',
-    synonyms: ['stent coronaire', 'pontage'],
+    label: "Présence d'implant et de greffe vasculaires coronaires",
+    synonyms: ['stent coronaire'],
   },
-
-  /* --- Endocrinologie / métabolisme --- */
+  {
+    code: 'Z95.0',
+    label: 'Présence de dispositifs électroniques cardiaques',
+    synonyms: [
+      'pacemaker',
+      'stimulateur cardiaque',
+      'défibrillateur implantable',
+    ],
+  },
   {
     code: 'E87.1',
     label: 'Hypo-osmolarité et hyponatrémie',
@@ -472,7 +517,7 @@ export const icdEntries = [
   },
   {
     code: 'E86',
-    label: 'Déshydratation',
+    label: 'Hypovolémie',
     synonyms: [
       'deshydratation',
       'déshydratation',
@@ -482,7 +527,7 @@ export const icdEntries = [
   },
   {
     code: 'E89.0',
-    label: 'Hypothyroïdie après intervention',
+    label: 'Hypothyroïdie après un acte à visée diagnostique et thérapeutique',
     synonyms: ['hypothyroidie post operatoire'],
   },
   {
@@ -495,8 +540,6 @@ export const icdEntries = [
     label: 'Hypoglycémie, sans précision',
     synonyms: ['hypoglycemie', 'hypoglycémie', 'glycemie basse'],
   },
-
-  /* --- Cardio / vasculaire --- */
   {
     code: 'I47.2',
     label: 'Tachycardie ventriculaire',
@@ -504,23 +547,12 @@ export const icdEntries = [
   },
   {
     code: 'I49.5',
-    label: 'Syndrome du QT long',
-    synonyms: ['qt long', 'torsades de pointes'],
-  },
-  {
-    code: 'I80.1',
-    label: 'Phlébite et thrombophlébite des membres inférieurs',
-    synonyms: [
-      'phlebite',
-      'phlébite',
-      'tvp',
-      'thrombose veineuse profonde',
-      'trombose veineuse',
-    ],
+    label: 'Syndrome de dysfonctionnement sinusal',
+    synonyms: ['dysfonction sinusale'],
   },
   {
     code: 'I26.9',
-    label: 'Embolie pulmonaire sans mention de coeur pulmonaire aigu',
+    label: 'Embolie pulmonaire, (sans mention de coeur pulmonaire aigu)',
     synonyms: [
       'embolie pulmonaire',
       'embolie pulmonaire aigue',
@@ -529,8 +561,19 @@ export const icdEntries = [
   },
   {
     code: 'I71.4',
-    label: 'Anévrisme et dissection de l’aorte abdominale',
-    synonyms: ['anevrisme aorte', 'anevrisme aortique', 'dissection aortique'],
+    label: 'Anévrisme aortique abdominal, sans mention de rupture',
+    synonyms: ['anévrisme aorte abdominale', 'anévrisme aortique abdominal'],
+  },
+  {
+    code: 'I71.9',
+    label:
+      'Anévrisme aortique de localisation non précisée, (sans mention de rupture)',
+    synonyms: ['anévrisme aortique', 'anévrisme de l aorte'],
+  },
+  {
+    code: 'I71.0',
+    label: "Dissection de l'aorte [toute localisation]",
+    synonyms: ['dissection aortique'],
   },
   {
     code: 'I95.1',
@@ -539,19 +582,28 @@ export const icdEntries = [
   },
   {
     code: 'I89.0',
-    label: 'Lymphœdème, sans précision',
+    label: 'Lymphoedème, non classé ailleurs',
     synonyms: ['lymphoedeme', 'lymphœdème', 'œdeme lymphatique'],
   },
-
-  /* --- Neurologie --- */
+  {
+    code: 'I80.2',
+    label:
+      "Phlébite et thrombophlébite d'autres vaisseaux profonds (des membres inférieurs)",
+    synonyms: ['thrombose veineuse profonde', 'tvp'],
+  },
+  {
+    code: 'I80.3',
+    label: 'Phlébite et thrombophlébite des membres inférieurs, sans précision',
+    synonyms: ['phlébite', 'thrombophlébite'],
+  },
   {
     code: 'G45.9',
-    label: 'Accident ischémique transitoire, sans précision',
+    label: 'Accident ischémique cérébral transitoire, sans précision',
     synonyms: ['ait', 'accident ischemique transitoire', 'micro avc'],
   },
   {
     code: 'G93.1',
-    label: 'Lésion cérébrale anoxique',
+    label: 'Lésion cérébrale anoxique, non classée ailleurs',
     synonyms: ['anoxie cerebrale', 'encéphalopathie hypoxique'],
   },
   {
@@ -566,43 +618,45 @@ export const icdEntries = [
   },
   {
     code: 'G30.9',
-    label: 'Maladie d’Alzheimer, sans précision',
+    label: "Maladie d'Alzheimer, sans précision",
     synonyms: ['alzheimer', 'demence alzheimer', 'démence type alzheimer'],
   },
   {
     code: 'R56.8',
-    label: 'Autres convulsions et non précisées',
-    synonyms: ['convulsions', 'crise convulsive', 'crise d épilepsie'],
+    label: 'Convulsions, autres et non précisées',
+    synonyms: ['convulsions', 'crise convulsive'],
   },
   {
     code: 'R42',
-    label: 'Étourdissements et sensation de vertige',
-    synonyms: [
-      'vertige',
-      'étourdissement',
-      'presyncope',
-      'vertige positionnel',
-    ],
+    label: 'Étourdissements et éblouissements',
+    synonyms: ['vertige', 'étourdissement'],
   },
-
-  /* --- Psychiatrie --- */
   {
     code: 'F20.9',
     label: 'Schizophrénie, sans précision',
-    synonyms: ['schizophrenie', 'schizophrénie', 'psychose'],
+    synonyms: ['schizophrenie', 'schizophrénie'],
   },
   {
     code: 'F31.9',
-    label: 'Trouble bipolaire, sans précision',
-    synonyms: ['bipolaire', 'trouble bipolaire', 'manie'],
+    label: 'Trouble affectif bipolaire, sans précision',
+    synonyms: ['bipolaire', 'trouble bipolaire'],
   },
   {
     code: 'F12.9',
-    label: 'Troubles liés au cannabis',
+    label:
+      "Troubles mentaux et du comportement liés à l'utilisation de dérivés du cannabis, sans précision",
     synonyms: ['cannabis', 'consommation cannabis'],
   },
-
-  /* --- Digestif --- */
+  {
+    code: 'F29',
+    label: 'Psychose non organique, sans précision',
+    synonyms: ['psychose'],
+  },
+  {
+    code: 'F30.9',
+    label: 'Épisode maniaque, sans précision',
+    synonyms: ['épisode maniaque', 'manie'],
+  },
   {
     code: 'K85.9',
     label: 'Pancréatite aiguë, sans précision',
@@ -610,45 +664,43 @@ export const icdEntries = [
   },
   {
     code: 'K56.7',
-    label: 'Iléus paroxystique',
+    label: 'Iléus, sans précision',
     synonyms: ['ileus', 'iléus', 'occlusion fonctionnelle'],
   },
   {
     code: 'K56.5',
-    label: 'Occlusion intestinale par bride',
-    synonyms: ['occlusion intestinale', 'brides', 'syndrome subocclusif'],
+    label: "Adhérences de l'intestin (brides), avec occlusion",
+    synonyms: ['brides'],
+  },
+  {
+    code: 'K56.6',
+    label: 'Occlusions intestinales, autres et sans précision',
+    synonyms: ['occlusion intestinale', 'syndrome occlusif'],
   },
   {
     code: 'K51.9',
-    label: 'Rectocolite hémorragique, sans précision',
+    label: 'Recto-colite hémorragique, sans précision',
     synonyms: ['rectocolite hemorragique', 'rch', 'colite ulcereuse'],
   },
   {
     code: 'K50.9',
     label: 'Maladie de Crohn, sans précision',
-    synonyms: ['crohn', 'maladie crohn', 'mic'],
+    synonyms: ['crohn', 'maladie crohn'],
   },
   {
     code: 'K74.6',
-    label: 'Cirrhose du foie et fibrose hépatique',
-    synonyms: ['cirrhose', 'cirrhose hepatique', 'fibrose hepatique'],
+    label: 'Cirrhoses (du foie), autres et sans précision',
+    synonyms: ['cirrhose', 'cirrhose hepatique'],
   },
   {
-    code: 'K70.4',
-    label: 'Insuffisance hépatique chronique',
-    synonyms: ['insuffisance hepatique', 'insuffisance hepatique chronique'],
+    code: 'K74.0',
+    label: 'Fibrose hépatique',
+    synonyms: ['fibrose hépatique'],
   },
   {
     code: 'R17',
-    label: 'Ictère, sans précision',
+    label: 'Hyperbilirubinémie, avec ou sans ictère, non classée ailleurs',
     synonyms: ['ictere', 'ictère', 'jaunisse'],
-  },
-
-  /* --- Rénal / uro --- */
-  {
-    code: 'N13.2',
-    label: 'Hydronéphrose avec obstruction',
-    synonyms: ['hydronephrose', 'dilatation pyelocalicielle'],
   },
   {
     code: 'N20.0',
@@ -669,8 +721,6 @@ export const icdEntries = [
     label: 'Protéinurie isolée',
     synonyms: ['proteinurie', 'protéinurie', 'albuminurie'],
   },
-
-  /* --- Hématologie --- */
   {
     code: 'D68.9',
     label: 'Anomalie de la coagulation, sans précision',
@@ -678,30 +728,34 @@ export const icdEntries = [
   },
   {
     code: 'D65',
-    label: 'Coagulation intravasculaire disséminée',
+    label: 'Coagulation intravasculaire disséminée [syndrome de défibrination]',
     synonyms: ['civd', 'dic', 'coagulation intravasculaire disseminee'],
   },
   {
     code: 'D69.3',
     label: 'Purpura thrombopénique idiopathique',
-    synonyms: ['pti', 'thrombopenie immune', 'thrombopénie'],
+    synonyms: ['pti', 'thrombopenie immune'],
+  },
+  {
+    code: 'D69.6',
+    label: 'Thrombopénie, sans précision',
+    synonyms: ['thrombopénie'],
   },
   {
     code: 'C91.0',
-    label: 'Leucémie lymphoïde aiguë',
+    label: 'Leucémie lymphoblastique aigüe [LLA]',
     synonyms: ['lla', 'leucemie aigue lymphoblastique'],
   },
-
-  /* --- Infectieux --- */
   {
-    code: 'A15.9',
-    label: 'Tuberculose respiratoire sans précision',
+    code: 'A16.9',
+    label:
+      "Tuberculose de l'appareil respiratoire sans précision, (sans mention de confirmation bactériologique ou histologique)",
     synonyms: ['tuberculose', 'tb pulmonaire', 'bacille de koch'],
   },
   {
     code: 'B37.9',
     label: 'Candidose, sans précision',
-    synonyms: ['candidose', 'candida', 'mycose invasive'],
+    synonyms: ['candidose', 'candida'],
   },
   {
     code: 'A49.9',
@@ -710,34 +764,36 @@ export const icdEntries = [
   },
   {
     code: 'B99',
-    label: 'Autres maladies infectieuses',
-    synonyms: ['infection nosocomiale', 'surinfection'],
+    label: 'Maladies infectieuses, autres et non précisées',
+    synonyms: ['maladie infectieuse'],
   },
-
-  /* --- ORL / pneumo --- */
   {
     code: 'J03.9',
-    label: 'Amygdalite aiguë, sans précision',
+    label: 'Amygdalite (aiguë), sans précision',
     synonyms: ['angine', 'amygdalite', 'mal de gorge infectieux'],
   },
   {
     code: 'J02.9',
-    label: 'Pharyngite aiguë, sans précision',
-    synonyms: ['pharyngite', 'rhinopharyngite infectieuse'],
+    label: 'Pharyngite (aiguë), sans précision',
+    synonyms: ['pharyngite'],
   },
   {
     code: 'J12.9',
-    label: 'Pneumonie virale, sans précision',
+    label: 'Pneumopathie virale, sans précision',
     synonyms: ['pneumonie virale', 'pneumopathie virale'],
   },
   {
     code: 'J69.0',
-    label: 'Pneumopathie due à l’aspiration',
-    synonyms: ['pneumopathie aspiration', 'fausse route', 'inhalation'],
+    label: 'Pneumopathie due à des aliments et des vomissements',
+    synonyms: [
+      'pneumopathie aspiration',
+      'fausse route',
+      'pneumopathie d inhalation',
+    ],
   },
   {
     code: 'J90',
-    label: 'Épanchement pleural non classé ailleurs',
+    label: 'Épanchement pleural, non classé ailleurs',
     synonyms: [
       'epanchement pleural',
       'épanchement pleural',
@@ -747,11 +803,19 @@ export const icdEntries = [
   },
   {
     code: 'J93.1',
-    label: 'Pneumothorax spontané',
+    label: 'Autres pneumothorax spontanés',
     synonyms: ['pneumothorax', 'pneumothorax spontane'],
   },
-
-  /* --- Métabolisme / autres --- */
+  {
+    code: 'J43.9',
+    label: 'Emphysème (pulmonaire), sans précision',
+    synonyms: ['emphysème pulmonaire', 'emphysème'],
+  },
+  {
+    code: 'J80',
+    label: 'Syndrome de détresse respiratoire aigüe',
+    synonyms: ['sdra', 'syndrome de détresse respiratoire aiguë'],
+  },
   {
     code: 'E87.2',
     label: 'Acidose',
@@ -760,54 +824,84 @@ export const icdEntries = [
   { code: 'E87.3', label: 'Alcalose', synonyms: ['alcalose', 'ph eleve'] },
   {
     code: 'T88.7',
-    label: 'Effet indésirable médicamenteux non classé',
+    label: "Effet indésirable d'un médicament, sans précision",
     synonyms: [
-      'effet indesirable',
+      'effet indésirable médicamenteux',
       'effet secondaire medicamenteux',
       'Allergie medicamenteuse',
     ],
   },
-
-  /* --- Obstétrique / gynéco (codes courants) --- */
   {
     code: 'O80',
-    label: 'Accouchement unique spontané',
-    synonyms: ['accouchement', 'grossesse terme', 'delivrance'],
+    label: 'Accouchement unique et spontané',
+    synonyms: ['accouchement'],
   },
   {
     code: 'O14.9',
-    label: 'Hypertension gravidique avec protéinurie significative',
-    synonyms: ['pre eclampsie', 'prééclampsie', 'eclampsie', 'hellp'],
+    label: 'Prééclampsie, sans précision',
+    synonyms: ['pre eclampsie', 'prééclampsie'],
   },
   {
-    code: 'O99.6',
-    label: 'Maladies du système nerveux compliquant grossesse',
-    synonyms: ['grossesse pathologique'],
+    code: 'O14.2',
+    label: 'Syndrome HELLP',
+    synonyms: ['hellp syndrome', 'hellp'],
+  },
+  {
+    code: 'O15.9',
+    label: 'Éclampsie, sans précision quant à la période',
+    synonyms: ['éclampsie'],
   },
   {
     code: 'N73.9',
-    label: 'Maladie inflammatoire pelvienne féminine',
-    synonyms: ['salpingite', 'infection pelvienne', 'sipaf'],
+    label: 'Affection inflammatoire pelvienne de la femme, sans précision',
+    synonyms: ['infection pelvienne', 'sipaf'],
   },
-
-  /* --- Pédiatrie / général --- */
+  { code: 'N30.9', label: 'Cystite, sans précision', synonyms: ['cystite'] },
+  {
+    code: 'N13.3',
+    label: 'Hydronéphroses, autres et sans précision',
+    synonyms: ['hydronéphrose', 'dilatation pyélocalicielle'],
+  },
+  {
+    code: 'N70.9',
+    label: 'Salpingite et ovarite, sans précision',
+    synonyms: ['salpingite'],
+  },
   {
     code: 'R62.9',
-    label: 'Retard de développement physiologique, sans précision',
+    label: 'Retard du développement physiologique, sans précision',
     synonyms: ['retard croissance', 'retard staturo ponderal'],
   },
   {
+    code: 'R55',
+    label: 'Syncope et collapsus (sauf choc)',
+    synonyms: ['syncope', 'lipothymie'],
+  },
+  {
     code: 'P07.3',
-    label: 'Autre prématurité',
+    label: 'Autres enfants nés avant terme',
     synonyms: ['prematurite', 'prématurité', 'nouveau ne premature'],
   },
   {
     code: 'K90.0',
-    label: 'Malabsorption cœliaque',
+    label: 'Maladie coeliaque',
     synonyms: ['maladie coeliaque', 'cœliaque', 'gluten'],
   },
-
-  /* --- Ortho / traumato --- */
+  {
+    code: 'K72.1',
+    label: 'Insuffisance hépatique chronique',
+    synonyms: ['insuffisance hépatique chronique'],
+  },
+  {
+    code: 'K72.9',
+    label: 'Insuffisance hépatique, sans précision',
+    synonyms: ['insuffisance hépatique'],
+  },
+  {
+    code: 'K62.5',
+    label: "Hémorragie de l'anus et du rectum",
+    synonyms: ['rectorragie', 'rectorragies'],
+  },
   {
     code: 'M16.9',
     label: 'Coxarthrose, sans précision',
@@ -815,21 +909,20 @@ export const icdEntries = [
   },
   {
     code: 'S06.9',
-    label: 'Traumatisme crânien, sans précision',
-    synonyms: [
-      'tcc',
-      'traumatisme cranien',
-      'commotion cerebrale',
-      'commotion cérébrale',
-    ],
+    label: 'Lésion traumatique intracrânienne, sans précision',
+    synonyms: ['tcc', 'traumatisme cranien'],
+  },
+  {
+    code: 'S06.0',
+    label: 'Commotion cérébrale',
+    synonyms: ['commotion cérébrale'],
   },
   {
     code: 'T81.4',
-    label: 'Infection liée à une procédure',
+    label:
+      'Infection après un acte à visée diagnostique et thérapeutique, non classée ailleurs',
     synonyms: ['infection du site operatoire', 'infection post operatoire'],
   },
-
-  /* --- Z / suivi --- */
   {
     code: 'Z51.5',
     label: 'Soins palliatifs',
@@ -837,12 +930,13 @@ export const icdEntries = [
   },
   {
     code: 'Z08',
-    label: 'Suivi après traitement pour tumeur maligne',
+    label: "Examen de contrôle après traitement d'une tumeur maligne",
     synonyms: ['suivi cancer', 'surveillance oncologique'],
   },
   {
     code: 'Z92.1',
-    label: 'Antécédents personnels d’usage de médicaments anticoagulants',
+    label:
+      "Antécédents personnels d'utilisation (actuelle) à long terme d'anticoagulants",
     synonyms: ['sous anticoagulant', 'anticoagulation'],
   },
 ];

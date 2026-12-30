@@ -11,19 +11,24 @@
  *  1. La NORMALISATION rattrape ce qui est une façon d'écrire, pas une erreur :
  *     espaces, casse, virgule décimale, point oublié (`a000` → `A00.0`).
  *  2. Le CONTRÔLE refuse ce qui n'a pas la forme d'un code. Il ne refuse PAS
- *     un code bien formé que le référentiel embarqué ignore : ce référentiel
- *     est un échantillon — 147 codes aujourd'hui —, et le prendre pour la
- *     CIM-10 entière bloquerait des milliers de codes légitimes. Celui-là est
- *     signalé — avec ses voisins de catégorie quand il y en a —, pas bloqué.
+ *     un code bien formé que le référentiel ignore : tant que le fichier de
+ *     l'ATIH n'est pas chargé, il ne reste que le dictionnaire courant ; et une
+ *     version suivante peut ajouter des codes. Celui-là est signalé — avec ses
+ *     voisins de catégorie quand il y en a —, pas bloqué. Une CATÉGORIE est
+ *     signalée aussi : le PMSI demande un code plus précis.
  *
  * LES EXTENSIONS FRANÇAISES. La CIM-10 à usage PMSI (ATIH) va jusqu'à six
  * caractères, et le signe « + » y tient la place d'un caractère absent quand
- * l'extension est plus loin (`R53.+0`). Le référentiel embarqué n'en contient
- * aucune — on n'y trouve que `I10`, `E11.9` et `E11.65` comme formes — mais les
- * refuser reviendrait à refuser des codes que le PMSI exige.
+ * l'extension est plus loin (`R53.+0`).
  */
 import { icdEntries } from '../icd10-data.js';
 import { getCategoryPrefix } from './icd-hierarchy';
+import {
+  codesDeCategorie,
+  referentielPret,
+  trouverCode,
+  type Referentiel,
+} from './referentiel';
 import type { ICD10Code } from '../types/index';
 
 /**
@@ -47,6 +52,12 @@ export type VerdictCode =
       code: string;
       reference: ICD10Code | null;
       proches: ICD10Code[];
+      /** Vrai si c'est le référentiel complet qui a répondu. */
+      complet?: boolean;
+      /** Catégorie ou code père ; `proches` porte alors ses précisions. */
+      aPreciser?: boolean;
+      /** Retiré de la classification par l'ATIH. */
+      supprime?: boolean;
     };
 
 /**
@@ -118,17 +129,41 @@ function voisinsDeCategorie(
   );
 }
 
+/** Le verdict du référentiel complet sur un code bien formé. */
+function verdictComplet(r: Referentiel, code: string): VerdictCode {
+  const trouve = trouverCode(r, code);
+  const admis =
+    trouve !== null && !trouve.aPreciser && !trouve.supprime
+      ? []
+      : codesDeCategorie(r, code);
+  // Une catégorie propose SES précisions ; à défaut, la catégorie entière.
+  const siens = admis.filter(c => c.code.startsWith(code));
+  return {
+    statut: 'valide',
+    code,
+    complet: true,
+    reference:
+      trouve === null ? null : { code: trouve.code, label: trouve.label },
+    proches: (siens.length > 0 ? siens : admis)
+      .slice(0, PROCHES_MAX)
+      .map(c => ({ code: c.code, label: c.label })),
+    aPreciser: trouve?.aPreciser === true && !trouve.supprime,
+    supprime: trouve?.supprime === true,
+  };
+}
+
 /**
  * Normalise puis contrôle une saisie.
  *
  * @param saisie ce que l'utilisateur a tapé, tel quel.
  * @param classification CIM-10 par défaut ; CIM-11 pour corriger un code OMS.
- * @param referentiel injectable pour les tests — le dictionnaire embarqué sinon.
+ * @param referentiel injectable pour les tests ; sinon le référentiel complet
+ *   s'il est chargé, et à défaut le dictionnaire courant.
  */
 export function verifierCode(
   saisie: string,
   classification: Classification = 'cim10',
-  referentiel: readonly ICD10Code[] = icdEntries as ICD10Code[]
+  referentiel?: readonly ICD10Code[]
 ): VerdictCode {
   const normalise = normaliserCode(saisie, classification);
   if (normalise === '') return { statut: 'vide' };
@@ -139,11 +174,14 @@ export function verifierCode(
   if (classification === 'cim11') {
     return { statut: 'valide', code: normalise, reference: null, proches: [] };
   }
-  const reference = referentiel.find(e => e.code === normalise) ?? null;
+  const complet = referentiel ? null : referentielPret();
+  if (complet !== null) return verdictComplet(complet, normalise);
+  const liste = referentiel ?? (icdEntries as ICD10Code[]);
+  const reference = liste.find(e => e.code === normalise) ?? null;
   return {
     statut: 'valide',
     code: normalise,
     reference,
-    proches: reference ? [] : voisinsDeCategorie(normalise, referentiel),
+    proches: reference ? [] : voisinsDeCategorie(normalise, liste),
   };
 }

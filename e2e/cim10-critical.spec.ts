@@ -272,8 +272,8 @@ test.describe('mister-cim10 - Fonctionnalités critiques @critical', () => {
 
   /**
    * Une recherche sans réponse doit LE DIRE. Un champ qui se vide en silence
-   * laisse croire à une panne ; ici, le référentiel embarqué est un
-   * échantillon, et c'est exactement ce que le message rappelle.
+   * laisse croire à une panne. Et il doit dire OÙ l'on a cherché : ici dans
+   * toute la CIM-10 FR, une fois le fichier de l'ATIH chargé.
    */
   test('recherche - une requête sans réponse le dit @critical', async ({
     page,
@@ -288,7 +288,7 @@ test.describe('mister-cim10 - Fonctionnalités critiques @critical', () => {
 
     await expect(
       page.getByText(
-        /aucun code du référentiel embarqué|no code in the built-in reference/i
+        /aucun code de la CIM-10 FR 2027|no code in the French ICD-10 2027/i
       )
     ).toBeVisible();
   });

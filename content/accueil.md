@@ -4,7 +4,7 @@ Pour les médecins, les équipes de DIM et les techniciens de l'information méd
 
 ## Comment ça marche
 
-Collez ou dictez le compte rendu, puis lancez l'analyse. L'application propose des codes tirés d'un dictionnaire embarqué de 147 codes de forme CIM-10 et, en ligne, les suggestions CIM-11 de l'OMS, chacune marquée de sa classification. Vous validez et annotez les diagnostics retenus, puis les exportez en texte, CSV, JSON ou PDF.
+Collez ou dictez le compte rendu, puis lancez l'analyse. L'application propose des codes de la CIM-10 FR 2027 à usage PMSI, dans le fichier publié par l'ATIH, et, en ligne, les suggestions CIM-11 de l'OMS, chacune marquée de sa classification. Vous validez et annotez les diagnostics retenus, puis les exportez en texte, CSV, JSON ou PDF.
 
 ## Vos données
 

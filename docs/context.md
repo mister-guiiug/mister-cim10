@@ -48,7 +48,7 @@ Application web **PWA** pour faciliter la **cotation CIM-10** à partir de compt
 
 - **Stack** : React 19 + react-router-dom 7 (HashRouter) + Tailwind 4 + Zustand 5, build **Vite 8** (Rolldown), sans backend.
 - **TypeScript** : strict, cible ES2025, configs partagées via [`@mister-guiiug/dev-pwa-config`](https://github.com/mister-guiiug/dev-pwa-config).
-- **Données** : référentiel CIM-10 **d'exemple** embarqué ([`src/icd10-data.ts`](../src/icd10-data.ts)), enrichissable.
+- **Données** : la **CIM-10 FR 2027 à usage PMSI** de l'ATIH, fichier livré intact ([`public/referentiel/`](../public/referentiel/LISEZMOI.txt)), chargé à la demande et gardé par l'API Cache ([`src/lib/referentiel.ts`](../src/lib/referentiel.ts)). Le dictionnaire des termes courants ([`src/icd10-data.ts`](../src/icd10-data.ts)) y ajoute les synonymes et répond seul en attendant.
 - **Analyse** : correspondance textuelle normalisée (libellés et synonymes) en local avec correspondance **floue par trigrammes Jaccard** (tolère fautes de frappe/STT) — voir [`src/lib/analyzer.ts`](../src/lib/analyzer.ts).
 - **State** : deux stores Zustand : `settingsStore` (seuil de confiance, identifiants OMS, disclaimer) et `workspaceStore` (texte CR, suggestions, validés, dossiers enregistrés, favoris, filtre, rejets, et l'historique annuler / rétablir des validés — en mémoire seulement). Tous deux lisent et écrivent l'**instantané versionné** de [`src/lib/app-store.ts`](../src/lib/app-store.ts) (`{ v, data }` sous `cim10_data`), et non plus des clés `localStorage` séparées.
 - **Confidentialité** : l'analyse interroge les deux référentiels, sans réglage à choisir. Hors connexion ou sans passerelle au build, **aucun envoi** du compte-rendu — le dictionnaire embarqué répond seul et l'IHM l'annonce (`analyzeNotice`, `role="status"`). Passerelle joignable, des **segments de texte** transitent vers elle puis vers les serveurs WHO. Le sélecteur à trois modes (`local` / `api` / `both`) a été RETIRÉ le 21/09/2026 : son défaut `local` faisait que l'OMS, pourtant livrée, ne servait à personne.
@@ -61,7 +61,8 @@ L'application a été entièrement réécrite en React. Les anciens fichiers (`w
 ## Limites et usage responsable
 
 - L'outil est une **aide à la décision**, pas un substitut à l'expertise clinique ni au **guide méthodologique** et aux référentiels officiels (ATIH, CIM-10, versions nationales).
-- Le jeu de codes fourni est un **échantillon** : il doit être **remplacé ou complété** pour un usage réel en production.
+- Le fichier de l'ATIH donne les codes, les libellés et les restrictions d'usage, **pas** les notes d'inclusion et d'exclusion : la vérification dans le volume officiel reste nécessaire.
+- **Version annuelle** : l'ATIH publie la suivante en fin d'année. Remplacer le fichier, son empreinte dans `LISEZMOI.txt` et dans le test, puis `VERSION_REFERENTIEL`, `FICHIER_REFERENTIEL`, `SOURCE_REFERENTIEL` et `LIGNES_REFERENTIEL`.
 - La **confiance** affichée est **indicative** (score interne), pas une probabilité clinique.
 
 ## Confidentialité
@@ -86,7 +87,6 @@ Pour intégrer une API dans cette PWA, il faudrait un **proxy** ou des appels av
 
 ## Évolutions possibles
 
-- **Import d'un référentiel complet** — glisser-déposer ou sélection d'un fichier JSON pour remplacer `icd10-data.ts` en mémoire sans rebuild.
 - **Analyse LLM** — brancher un service d'analyse (LLM ou API) avec consentement, clés et hébergement adaptés.
 - **Serveur FHIR** — interroger un serveur de terminologie (Ontoserver, Snowstorm) pour la recherche de codes.
 

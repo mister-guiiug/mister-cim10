@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { searchIcdCodes } from '../../lib/analyzer';
+import { chargerReferentiel } from '../../lib/referentiel';
+import { useReferentiel } from '../../lib/use-referentiel';
 import { useI18n } from '../../i18n';
 import { FavoriteToggle } from './FavoriteToggle';
 
@@ -29,11 +31,18 @@ export function CodeSearch({ onAdd, existingCodes }: CodeSearchProps) {
   const { t } = useI18n();
   const [query, setQuery] = useState('');
 
+  // Le référentiel complet arrive parfois APRÈS la frappe : les résultats se
+  // recalculent alors d'eux-mêmes.
+  const referentiel = useReferentiel();
   const trimmed = query.trim();
-  const results = useMemo(
-    () => (trimmed.length >= 2 ? searchIcdCodes(trimmed, MAX_RESULTS) : []),
-    [trimmed]
+  // Un de plus que l'affichage : c'est ce qui permet de dire qu'il en reste.
+  const trouves = useMemo(
+    () => (trimmed.length >= 2 ? searchIcdCodes(trimmed, MAX_RESULTS + 1) : []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- le moteur lit le référentiel hors de React ; `referentiel` dit quand il change
+    [trimmed, referentiel]
   );
+  const results = trouves.slice(0, MAX_RESULTS);
+  const tronque = trouves.length > MAX_RESULTS;
   const searching = trimmed.length >= 2;
 
   return (
@@ -50,6 +59,7 @@ export function CodeSearch({ onAdd, existingCodes }: CodeSearchProps) {
           aria-describedby="code-search-hint"
           value={query}
           onChange={e => setQuery(e.target.value)}
+          onFocus={() => void chargerReferentiel()}
           spellCheck={false}
         />
         <button
@@ -62,19 +72,31 @@ export function CodeSearch({ onAdd, existingCodes }: CodeSearchProps) {
         </button>
       </div>
       <p className="hint code-search-hint" id="code-search-hint">
-        {t('search.hint')}
+        {referentiel === 'pret'
+          ? t('search.hintComplete')
+          : referentiel === 'chargement'
+            ? t('search.hintLoading')
+            : t('search.hint')}
       </p>
       {searching &&
         (results.length === 0 ? (
           <p className="suggestion-compare-empty" role="status">
-            {t('search.empty', { query: trimmed })}
+            {t(
+              referentiel === 'pret' ? 'search.emptyComplete' : 'search.empty',
+              { query: trimmed }
+            )}
           </p>
         ) : (
           <>
             <p className="hint code-search-count" role="status">
-              {results.length > 1
-                ? t('search.resultsMany', { count: results.length })
-                : t('search.resultsOne', { count: results.length })}
+              {t(
+                tronque
+                  ? 'search.resultsFirst'
+                  : results.length > 1
+                    ? 'search.resultsMany'
+                    : 'search.resultsOne',
+                { count: results.length }
+              )}
             </p>
             <ul
               className="suggestion-compare-siblings"
@@ -85,14 +107,22 @@ export function CodeSearch({ onAdd, existingCodes }: CodeSearchProps) {
                 return (
                   <li key={hit.code}>
                     <div className="suggestion-compare-row suggestion-compare-row--sibling">
-                      <span className="suggestion-compare-tag">
-                        {hit.fuzzy ? t('search.approx') : t('search.exact')}
-                      </span>
+                      {hit.fuzzy && (
+                        <span className="suggestion-compare-tag">
+                          {t('search.approx')}
+                        </span>
+                      )}
                       <strong className="suggestion-compare-code">
                         {hit.code}
                       </strong>
                       <span className="suggestion-compare-label">
                         {hit.label}
+                        {hit.aPreciser && (
+                          <em className="code-search-refine">
+                            {' '}
+                            {t('search.refine')}
+                          </em>
+                        )}
                       </span>
                       <span className="row-actions">
                         <FavoriteToggle code={hit.code} label={hit.label} />

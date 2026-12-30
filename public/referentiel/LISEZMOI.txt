@@ -1,0 +1,13 @@
+cim10-fr-2027.txt : CIM-10 FR à usage PMSI, version 2027
+
+Source       Agence technique de l'information sur l'hospitalisation (ATIH),
+             « CIM-10 2027 Nomenclature au format texte », 3 décembre 2026
+             https://www.atih.sante.fr/recueillir-les-donnees/guides-et-documentations/cim-10-2027-nomenclature-au-format-texte
+Fichier      LIBCIM10MULTI.TXT, renommé, contenu inchangé
+SHA-256      bf17ad53042316beeacca2a02d7fe429dce33adeaf417fc918904e0e49c4e729
+Droits       La CIM-10 est publiée par l'Organisation mondiale de la santé (OMS) ;
+             sa version française à usage PMSI est diffusée par l'ATIH.
+             Le fichier est reproduit sans modification, avec mention de sa
+             source, dans une application gratuite. Il n'est PAS couvert par la
+             licence du code de cette application. Pour tout autre usage,
+             s'adresser à l'ATIH.

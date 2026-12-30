@@ -7,6 +7,8 @@ import {
   randomId,
   trigrams,
 } from './analyzer';
+import { referentielPret, trouverCode } from './referentiel';
+import { cleDeMot, termesOfficiels } from './termes-officiels';
 
 /*
  * LE MOTEUR DE LECTURE D'UN COMPTE-RENDU, dans son propre module parce qu'il
@@ -485,13 +487,102 @@ function retenir(
   };
 }
 
+/** Un mot seul (« douleur ») dit peu : il ne dépasse pas une confiance moyenne. */
+const CONFIANCE_MOT_SEUL = 0.5;
+
+interface Etendue {
+  debut: number;
+  fin: number;
+}
+
+/**
+ * Les libellés officiels présents mot à mot dans le texte.
+ *
+ * LE PLUS LONG L'EMPORTE. « Douleur thoracique » contient « douleur », qui a
+ * aussi son code : proposer les deux noierait le bon. Une mention contenue
+ * dans une autre, du référentiel ou du dictionnaire courant, est écartée.
+ */
+function mentionsOfficielles(
+  phrases: Jeton[][],
+  rawText: string,
+  couvertes: Etendue[]
+): { hits: AnalysisResult[]; etendues: Etendue[] } {
+  const complet = referentielPret();
+  if (complet === null) return { hits: [], etendues: [] };
+  const index = termesOfficiels(complet);
+  const trouvees: (Etendue & {
+    r: AnalysisResult;
+    niee: boolean;
+    pere: boolean;
+  })[] = [];
+
+  for (const phrase of phrases) {
+    phrase.forEach((jeton, i) => {
+      for (const terme of index.get(cleDeMot(jeton.w)) ?? []) {
+        const n = terme.tokens.length;
+        if (i + n > phrase.length) continue;
+        if (!terme.tokens.every((w, k) => memeMot(phrase[i + k]!.w, w)))
+          continue;
+        const m = { positions: Array.from({ length: n }, (_, k) => i + k) };
+        const contexte = jeton.contexte;
+        const facteur = FACTEUR_CONTEXTE[contexte];
+        const t = terme.text;
+        const score = t.length * 8 + 15 + (t.length >= 12 ? 20 : 0);
+        const plafond = n === 1 ? CONFIANCE_MOT_SEUL : 0.94;
+        trouvees.push({
+          debut: jeton.debut,
+          fin: phrase[i + n - 1]!.fin,
+          niee: estNiee(m, phrase),
+          pere: trouverCode(complet, terme.code)?.aPreciser === true,
+          r: {
+            id: randomId(),
+            code: terme.code,
+            label: terme.label,
+            matchedTerm: t,
+            extrait: extraitDe(m, phrase, rawText),
+            score: score * facteur,
+            confidence: Math.min(plafond, 0.35 + score / 180) * facteur,
+            source: 'local',
+            ...(contexte === 'affirme' ? {} : { contexte }),
+          },
+        });
+      }
+    });
+  }
+  // « Caries dentaires » (la catégorie) et « Carie dentaire » (le code admis)
+  // répondent au même passage : le code admis suffit.
+  const admisIci = (a: Etendue) =>
+    trouvees.some(b => !b.pere && b.debut === a.debut && b.fin === a.fin);
+  return {
+    hits: trouvees
+      .filter(
+        x =>
+          !x.niee &&
+          !(x.pere && admisIci(x)) &&
+          !contenueDans(x, [...trouvees, ...couvertes])
+      )
+      .map(x => x.r),
+    etendues: trouvees,
+  };
+}
+
+/** Une mention plus longue couvre-t-elle celle-ci ? */
+const contenueDans = (a: Etendue, autres: Etendue[]): boolean =>
+  autres.some(
+    b =>
+      b.debut <= a.debut && b.fin >= a.fin && b.fin - b.debut > a.fin - a.debut
+  );
+
 export function suggestFromText(rawText: string): AnalysisResult[] {
   const text = normalizeForMatch(rawText);
   if (text.length < 2) return [];
 
   const upperRaw = rawText.trim().toUpperCase();
   const entries = icdEntries as IcdEntry[];
-  const exactCodeEntry = entries.find(e => e.code === upperRaw);
+  const complet = referentielPret();
+  const exactCodeEntry =
+    entries.find(e => e.code === upperRaw) ??
+    (complet ? trouverCode(complet, upperRaw) : null);
   const exactCodeHits: AnalysisResult[] = exactCodeEntry
     ? [
         {
@@ -508,16 +599,28 @@ export function suggestFromText(rawText: string): AnalysisResult[] {
   const exactCodes = new Set(exactCodeHits.map(h => h.code));
   const phrases = lirePhrases(rawText);
   const hits: AnalysisResult[] = [];
+  /** Ce que le dictionnaire courant a reconnu mot à mot, nié ou non. */
+  const couvertes: Etendue[] = [];
+  /** Les mentions affirmées de chaque suggestion courante. */
+  const mentions = new Map<string, { exacte: boolean; ou: Etendue[] }>();
 
   for (const entry of getSearchIndex()) {
     let litterale: MeilleureMention | null = null;
     let approchee: (MeilleureMention & { avgSim: number }) | null = null;
+    const exactes: Etendue[] = [];
+    const approchees: Etendue[] = [];
 
     for (const term of entry.terms) {
       for (const phrase of phrases) {
         const trouvees = mentionsLitterales(term.tokens, phrase);
         for (const m of trouvees) {
+          const ici = {
+            debut: phrase[m.positions[0]!]!.debut,
+            fin: phrase[m.positions.at(-1)!]!.fin,
+          };
+          couvertes.push(ici);
           if (estNiee(m, phrase)) continue;
+          exactes.push(ici);
           const t = term.text;
           litterale = retenir(litterale, {
             terme: t,
@@ -530,6 +633,10 @@ export function suggestFromText(rawText: string): AnalysisResult[] {
         if (trouvees.length > 0 || litterale !== null) continue;
         const m = mentionApprochee(term.tokens, phrase);
         if (m === null || estNiee(m, phrase)) continue;
+        approchees.push({
+          debut: Math.min(...m.positions.map(k => phrase[k]!.debut)),
+          fin: Math.max(...m.positions.map(k => phrase[k]!.fin)),
+        });
         const candidate = {
           terme: term.text,
           score: term.text.length * 6 * m.avgSim,
@@ -551,6 +658,12 @@ export function suggestFromText(rawText: string): AnalysisResult[] {
 
     const retenue = litterale ?? approchee;
     if (retenue === null) continue;
+    mentions.set(
+      entry.code,
+      litterale
+        ? { exacte: true, ou: exactes }
+        : { exacte: false, ou: approchees }
+    );
     const facteur = FACTEUR_CONTEXTE[retenue.contexte];
     const confidence =
       litterale !== null
@@ -569,6 +682,25 @@ export function suggestFromText(rawText: string): AnalysisResult[] {
     });
   }
 
+  /*
+   * LE RÉFÉRENTIEL DÉPARTAGE LE DICTIONNAIRE COURANT, sur les passages qu'il
+   * nomme mot à mot. Un terme court contenu dans un libellé plus long s'efface
+   * (« migraine » devant « migraine avec aura ») ; une ressemblance aussi
+   * (« varicelle » ressemble à « varices »).
+   */
+  const officielles = mentionsOfficielles(phrases, rawText, couvertes);
+  const gardes = hits.filter(h => {
+    const m = mentions.get(h.code);
+    if (!m) return true;
+    return !m.ou.every(
+      a =>
+        contenueDans(a, officielles.etendues) ||
+        (!m.exacte &&
+          officielles.etendues.some(b => b.debut <= a.debut && b.fin >= a.fin))
+    );
+  });
+  hits.length = 0;
+  hits.push(...gardes, ...officielles.hits);
   hits.sort((a, b) => b.score - a.score);
 
   const seen = new Set(exactCodes);

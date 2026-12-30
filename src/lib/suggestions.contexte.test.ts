@@ -58,8 +58,8 @@ describe('un chiffre du terme doit figurer tel quel', () => {
   });
 
   it('une abréviation du terme aussi : « tb pulmonaire » n’est pas « pulmonaire »', () => {
-    expect(codes('Œdème pulmonaire cardiogénique.')).not.toContain('A15.9');
-    expect(codes('TB pulmonaire.')).toContain('A15.9');
+    expect(codes('Œdème pulmonaire cardiogénique.')).not.toContain('A16.9');
+    expect(codes('TB pulmonaire.')).toContain('A16.9');
   });
 });
 

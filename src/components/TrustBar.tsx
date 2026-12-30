@@ -1,6 +1,7 @@
 import { useOnline } from '@mister-guiiug/dev-pwa-config/react/use-online';
 import { useSettingsStore } from '../store/settingsStore';
 import { useI18n } from '../i18n';
+import { useReferentiel } from '../lib/use-referentiel';
 import { SourceMark } from './SourceMark';
 
 /**
@@ -14,6 +15,7 @@ export function TrustBar() {
   const who = useSettingsStore(s => s.who);
   const minConfidence = useSettingsStore(s => s.minConfidence);
   const { t } = useI18n();
+  const referentiel = useReferentiel();
 
   const omsJoignable = isOnline && who.proxyUrl.trim() !== '';
 
@@ -23,7 +25,11 @@ export function TrustBar() {
         <span className="trust-source trust-source--cim10" aria-hidden="true">
           <SourceMark source="local" size={13} />
         </span>
-        {t('trust.localReady')}
+        {referentiel === 'pret'
+          ? t('trust.localComplete')
+          : referentiel === 'chargement'
+            ? t('trust.localLoading')
+            : t('trust.localReady')}
       </span>
       <span className="trust-item">
         <span
